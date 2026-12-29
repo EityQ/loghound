@@ -1,0 +1,74 @@
+# SYNTHETIC example auth log generated for loghound demos/tests. All addresses are
+# RFC 5737 documentation IPs; no real system or person is described.
+Dec 29 02:00:01 web01 CRON[900]: pam_unix(cron:session): session opened for user root by (uid=0)
+Dec 29 02:12:05 web01 sshd[1204]: Failed password for invalid user admin from 203.0.113.45 port 41000 ssh2
+Dec 29 02:12:31 web01 sshd[1204]: Failed password for invalid user admin from 203.0.113.45 port 41001 ssh2
+Dec 29 02:12:57 web01 sshd[1204]: Failed password for invalid user root from 203.0.113.45 port 41002 ssh2
+Dec 29 02:13:23 web01 sshd[1204]: Failed password for invalid user root from 203.0.113.45 port 41003 ssh2
+Dec 29 02:13:49 web01 sshd[1204]: Failed password for invalid user ubuntu from 203.0.113.45 port 41004 ssh2
+Dec 29 02:14:15 web01 sshd[1204]: Failed password for invalid user ubuntu from 203.0.113.45 port 41005 ssh2
+Dec 29 02:14:41 web01 sshd[1204]: Failed password for invalid user postgres from 203.0.113.45 port 41006 ssh2
+Dec 29 02:15:07 web01 sshd[1204]: Failed password for invalid user postgres from 203.0.113.45 port 41007 ssh2
+Dec 29 02:15:33 web01 sshd[1204]: Failed password for invalid user git from 203.0.113.45 port 41008 ssh2
+Dec 29 02:15:59 web01 sshd[1204]: Failed password for invalid user git from 203.0.113.45 port 41009 ssh2
+Dec 29 02:16:25 web01 sshd[1204]: Failed password for invalid user oracle from 203.0.113.45 port 41010 ssh2
+Dec 29 02:16:51 web01 sshd[1204]: Failed password for invalid user oracle from 203.0.113.45 port 41011 ssh2
+Dec 29 02:17:17 web01 sshd[1204]: Failed password for invalid user test from 203.0.113.45 port 41012 ssh2
+Dec 29 02:17:43 web01 sshd[1204]: Failed password for invalid user test from 203.0.113.45 port 41013 ssh2
+Dec 29 02:18:09 web01 sshd[1204]: Failed password for invalid user pi from 203.0.113.45 port 41014 ssh2
+Dec 29 02:18:35 web01 sshd[1204]: Failed password for invalid user pi from 203.0.113.45 port 41015 ssh2
+Dec 29 02:20:03 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41016 ssh2
+Dec 29 02:20:22 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41017 ssh2
+Dec 29 02:20:41 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41018 ssh2
+Dec 29 02:21:00 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41019 ssh2
+Dec 29 02:21:19 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41020 ssh2
+Dec 29 02:21:38 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41021 ssh2
+Dec 29 02:21:57 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41022 ssh2
+Dec 29 02:22:16 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41023 ssh2
+Dec 29 02:22:35 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41024 ssh2
+Dec 29 02:22:54 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41025 ssh2
+Dec 29 02:23:13 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41026 ssh2
+Dec 29 02:23:32 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41027 ssh2
+Dec 29 02:23:51 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41028 ssh2
+Dec 29 02:24:10 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41029 ssh2
+Dec 29 02:24:29 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41030 ssh2
+Dec 29 02:24:48 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41031 ssh2
+Dec 29 02:25:07 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41032 ssh2
+Dec 29 02:25:26 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41033 ssh2
+Dec 29 02:25:45 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41034 ssh2
+Dec 29 02:26:04 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41035 ssh2
+Dec 29 02:26:23 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41036 ssh2
+Dec 29 02:26:42 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41037 ssh2
+Dec 29 02:27:01 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41038 ssh2
+Dec 29 02:27:20 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41039 ssh2
+Dec 29 02:27:39 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41040 ssh2
+Dec 29 02:27:58 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41041 ssh2
+Dec 29 02:28:17 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41042 ssh2
+Dec 29 02:28:36 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41043 ssh2
+Dec 29 02:28:55 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41044 ssh2
+Dec 29 02:29:14 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41045 ssh2
+Dec 29 02:29:33 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41046 ssh2
+Dec 29 02:29:52 web01 sshd[1219]: Failed password for deploy from 203.0.113.45 port 41047 ssh2
+Dec 29 02:31:07 web01 sshd[1219]: Accepted password for deploy from 203.0.113.45 port 41048 ssh2
+Dec 29 02:33:41 web01 sudo: deploy : TTY=pts/0 ; PWD=/home/deploy ; USER=root ; COMMAND=/bin/bash
+Dec 29 02:34:52 web01 sudo: deploy : TTY=pts/0 ; PWD=/home/deploy ; USER=root ; COMMAND=/usr/sbin/useradd -m backup
+Dec 29 02:34:53 web01 useradd[1402]: new user: name=backup, UID=1002, GID=1002, home=/home/backup, shell=/bin/bash
+Dec 29 02:36:10 web01 file-integrity[811]: modified /home/deploy/.ssh/authorized_keys (key added)
+Dec 29 04:05:00 web01 sshd[1310]: Failed password for root from 203.0.113.99 port 52000 ssh2
+Dec 29 04:05:23 web01 sshd[1310]: Failed password for root from 203.0.113.99 port 52001 ssh2
+Dec 29 04:05:46 web01 sshd[1310]: Failed password for root from 203.0.113.99 port 52002 ssh2
+Dec 29 04:06:09 web01 sshd[1310]: Failed password for root from 203.0.113.99 port 52003 ssh2
+Dec 29 04:06:32 web01 sshd[1310]: Failed password for root from 203.0.113.99 port 52004 ssh2
+Dec 29 04:06:55 web01 sshd[1310]: Failed password for root from 203.0.113.99 port 52005 ssh2
+Dec 29 04:07:18 web01 sshd[1310]: Failed password for root from 203.0.113.99 port 52006 ssh2
+Dec 29 04:07:41 web01 sshd[1310]: Failed password for root from 203.0.113.99 port 52007 ssh2
+Dec 29 04:08:04 web01 sshd[1310]: Failed password for root from 203.0.113.99 port 52008 ssh2
+Dec 29 04:08:27 web01 sshd[1310]: Failed password for root from 203.0.113.99 port 52009 ssh2
+Dec 29 04:08:50 web01 sshd[1310]: Failed password for root from 203.0.113.99 port 52010 ssh2
+Dec 29 04:09:13 web01 sshd[1310]: Failed password for root from 203.0.113.99 port 52011 ssh2
+Dec 29 04:09:36 web01 sshd[1310]: Failed password for root from 203.0.113.99 port 52012 ssh2
+Dec 29 04:09:59 web01 sshd[1310]: Failed password for root from 203.0.113.99 port 52013 ssh2
+Dec 29 04:10:22 web01 sshd[1310]: Failed password for root from 203.0.113.99 port 52014 ssh2
+Dec 29 06:25:01 web01 systemd[1]: Started Daily apt download activities.
+Dec 29 08:15:20 web01 sshd[1501]: Accepted publickey for admin from 192.0.2.10 port 60122 ssh2
+Dec 29 08:17:02 web01 sudo: admin : TTY=pts/1 ; PWD=/home/admin ; USER=root ; COMMAND=/usr/bin/apt-get update
