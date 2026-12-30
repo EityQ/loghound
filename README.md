@@ -256,6 +256,8 @@ input, no recognizable log lines) or `--fail-on` severity reached,
 
 ## Tests
 
+Full list of every test case: [TESTS.md](TESTS.md)
+
 ```bash
 python3 -m unittest discover -s tests -t .
 ```
