@@ -6,7 +6,7 @@
 
 ![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?style=flat-square&logo=python&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/Dependencies-none-2EA44F?style=flat-square)
-![Tests](https://img.shields.io/badge/Tests-59%2F59%20passing-2EA44F?style=flat-square)
+![Tests](https://img.shields.io/badge/Tests-80%2F80%20passing-2EA44F?style=flat-square)
 ![License](https://img.shields.io/badge/License-MIT-58A6FF?style=flat-square)
 
 </div>
@@ -41,6 +41,8 @@ Analyze only logs from systems you own or administer.
   timestamps, evidence counts, attribution confidence, findings with
   their score weights, and a suggested next step. `--json` emits the
   same result plus the full methodology parameters for tooling.
+  Known scanner/admin addresses can be suppressed with
+  `--allowlist` (see Methodology).
 
 ## Methodology
 
@@ -137,6 +139,32 @@ activity are counted in the summary (`actors seen`) but not listed.
 `--min-severity` filters the report; `--fail-on` turns a severity
 into exit code 1 for scripting.
 
+### Allow-listing known scanners and admins
+
+Legitimate vulnerability scanners and admin automation trip the same
+rules as attackers. `--allowlist` takes comma-separated IPs/CIDRs
+(repeatable) for those known addresses, IPv4 and IPv6:
+
+```bash
+python3 -m loghound analyze --web access.log \
+    --allowlist 198.51.100.0/24,203.0.113.10
+```
+
+Exact behavior: allow-listed actors are still correlated and scored,
+but suppressed from the report, from `highest_severity`, and from
+`--fail-on`. Suppression is never silent — the summary always shows
+the entries and how many actors were suppressed, and
+`--show-allowlisted` includes them again, marked with the entry that
+matched. Matching is exact network membership (host bits in a CIDR
+are normalized, so `198.51.100.7/24` means `198.51.100.0/24`);
+local events attributed to an allow-listed actor are suppressed with
+it, while unattributed local activity is never suppressed. An
+invalid entry is a usage error (exit 2), never quietly ignored — a
+typo'd allow-list must fail loudly. Only allow-list addresses you
+actually control or have contracted: an allow-listed address that
+gets compromised becomes invisible by design, which is why the
+suppressed count stays in every summary.
+
 ### Timestamp assumptions
 
 Web-log timestamps carry a UTC offset and are converted to UTC.
@@ -163,6 +191,10 @@ python3 -m loghound analyze --auth auth.log --min-severity high --json
 
 # Web log from stdin, tighter correlation window
 cat access.log | python3 -m loghound analyze --web - --window-minutes 15
+
+# Suppress your known scanner range from the report
+python3 -m loghound analyze --web /var/log/nginx/access.log \
+    --allowlist 198.51.100.0/24
 
 # Try the bundled synthetic example
 python3 -m loghound analyze --auth examples/auth.log \
@@ -219,13 +251,15 @@ Actor 203.0.113.45 - severity critical (score 100/100)
 | `--min-severity LEVEL` | Only report actors at/above `info\|low\|medium\|high\|critical` (default info) |
 | `--window-minutes N` | Sliding correlation window, 5–10080 (default 60) |
 | `--year YYYY` | Year assumed for classic syslog timestamps (default current year) |
-| `--fail-on LEVEL` | Exit 1 if any actor is at/above this severity |
+| `--allowlist IPS` | Comma-separated IPs/CIDRs of known scanner/admin addresses to suppress (repeatable) |
+| `--show-allowlisted` | Include allow-listed actors, marked with the matching entry |
+| `--fail-on LEVEL` | Exit 1 if any reported actor is at/above this severity (suppressed allow-listed actors don't count) |
 | `--json` | Full result including methodology parameters as JSON |
 | `--version` | Print version |
 
 Exit codes: `0` analysis completed, `1` runtime error (unreadable
 input, no recognizable log lines) or `--fail-on` severity reached,
-`2` usage error.
+`2` usage error (including an invalid `--allowlist` entry).
 
 ## Honest limitations
 
@@ -251,8 +285,11 @@ input, no recognizable log lines) or `--fail-on` severity reached,
 - **Fixed rule set.** Thresholds, weights, and the sensitive-path
   list are documented constants, not tuned to your environment.
   Legitimate vulnerability scanners and admin automation will score;
-  `--min-severity` and your own allow-listing process are the answer,
-  not silent suppression inside the tool.
+  `--allowlist` suppresses the addresses you name, but it is only as
+  good as your list — an over-broad CIDR hides real attackers in
+  that range, and a compromised allow-listed host is invisible
+  unless you watch the suppressed count or run
+  `--show-allowlisted`.
 
 ## Tests
 
@@ -262,7 +299,7 @@ Full list of every test case: [TESTS.md](TESTS.md)
 python3 -m unittest discover -s tests -t .
 ```
 
-59/59 tests passing. Tests run fully offline against synthetic log
+80/80 tests passing. Tests run fully offline against synthetic log
 lines and the bundled example logs; no test depends on the live
 internet.
 
@@ -273,6 +310,7 @@ loghound/
   events.py      normalized event model
   parsers.py     auth-log and web-log parsers, sensitive-path list
   correlate.py   actor correlation, detection rules, scoring, story
+  allowlist.py   IP/CIDR allow-list parsing and matching
   report.py      text and JSON rendering
   cli.py         analyze command
 examples/
@@ -280,13 +318,13 @@ examples/
   access.log     synthetic example (labeled in-file)
 tests/
   test_parsers.py
+  test_allowlist.py
   test_correlate.py
   test_cli.py
 ```
 
 ## Roadmap
 
-- `--allowlist` for known scanner/admin source addresses
 - Rotated/compressed log support (`.gz`) and multi-file inputs
 - Additional auth sources: PAM `authentication failure`, fail2ban bans
 - Per-actor timeline export (CSV) for spreadsheet forensics

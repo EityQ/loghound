@@ -8,7 +8,37 @@ Run them yourself:
 python3 -m unittest discover -s tests -t .
 ```
 
-**59 tests total.**
+**80 tests total.**
+
+## tests.test_allowlist.TestAllowlistParsing
+
+- `test_cidr_matching_boundaries`
+- `test_comma_separated_and_repeatable`
+- `test_duplicates_collapsed_order_preserved`
+- `test_host_bits_in_cidr_are_normalized`
+- `test_invalid_entries_raise_value_error`
+- `test_invalid_entry_message_names_the_entry`
+- `test_ipv4_entry_never_matches_ipv6_and_vice_versa`
+- `test_ipv6_ip_and_cidr`
+- `test_match_of_none_or_garbage_ip_is_none`
+- `test_none_and_empty_list_mean_no_allowlist`
+- `test_single_ip`
+
+## tests.test_allowlist.TestAllowlistSuppression
+
+- `test_allowlisted_actor_suppressed_by_default`
+- `test_no_allowlist_behaves_as_before`
+- `test_show_allowlisted_includes_marked_actor`
+- `test_suppressed_actor_excluded_from_highest_severity`
+- `test_unattributed_local_activity_never_suppressed`
+
+## tests.test_cli.TestAllowlistFlag
+
+- `test_allowlist_repeatable_and_json_summary`
+- `test_allowlist_suppresses_actor_and_counts_it`
+- `test_invalid_allowlist_is_usage_error`
+- `test_show_allowlisted_marks_actor`
+- `test_suppressed_actor_does_not_trigger_fail_on`
 
 ## tests.test_cli.TestAnalyzeCommand
 
