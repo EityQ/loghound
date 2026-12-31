@@ -14,6 +14,8 @@ def actor_to_dict(actor):
         "first_seen": events[0].timestamp.isoformat() if events else None,
         "last_seen": events[-1].timestamp.isoformat() if events else None,
         "event_counts": actor.counts(),
+        "allowlisted": actor.allowlisted,
+        "allowlist_match": actor.allowlist_match,
         "findings": [finding.to_dict() for finding in actor.findings],
         "story": actor.story,
         "recommendation": _RECOMMENDATIONS[actor.severity],
@@ -44,6 +46,12 @@ def render_text(actors, summary, inputs, window_minutes):
     lines.append("  actors seen: %d, reported: %d, highest severity: %s"
                  % (summary["actors_seen"], summary["actors_reported"],
                     summary["highest_severity"]))
+    if summary.get("allowlist"):
+        lines.append("  allowlist: %s (%d actor(s) suppressed%s)"
+                     % (", ".join(summary["allowlist"]),
+                        summary["allowlisted_suppressed"],
+                        ", shown below" if summary["show_allowlisted"]
+                        else "; --show-allowlisted to include"))
     if not actors:
         lines.append("")
         lines.append("No actor met the reporting criteria (a finding or "
@@ -52,8 +60,10 @@ def render_text(actors, summary, inputs, window_minutes):
     for actor in actors:
         events = actor.all_events()
         lines.append("")
-        lines.append("Actor %s - severity %s (score %d/100)"
-                     % (actor.label, actor.severity, actor.score))
+        lines.append("Actor %s - severity %s (score %d/100)%s"
+                     % (actor.label, actor.severity, actor.score,
+                        " [allowlisted: %s]" % actor.allowlist_match
+                        if actor.allowlisted else ""))
         if events:
             lines.append("  first seen %s, last seen %s"
                          % (events[0].timestamp.strftime("%b %d %H:%M:%S"),

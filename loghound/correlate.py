@@ -141,6 +141,8 @@ class Actor:
         self.score = 0
         self.severity = "info"
         self.story = []
+        self.allowlisted = False
+        self.allowlist_match = None
 
     @property
     def label(self):
@@ -466,12 +468,24 @@ _RECOMMENDATIONS = {
 }
 
 
-def analyze(auth_events, web_events, window_minutes=DEFAULT_WINDOW_MINUTES):
+def analyze(auth_events, web_events, window_minutes=DEFAULT_WINDOW_MINUTES,
+            allowlist=None, show_allowlisted=False):
     """Correlate parsed events into scored actors with stories.
 
     Returns (actors, summary).  An actor is reported when it has at
     least one finding or a successful login; addresses with only
     sub-threshold activity are counted in the summary, not listed.
+
+    Allow-listed actors (source IP inside an operator-supplied
+    IP/CIDR entry, e.g. a known vulnerability scanner or admin jump
+    host) are still correlated and scored, but suppressed from the
+    reported list - and from ``highest_severity`` - unless
+    ``show_allowlisted`` is set, in which case they appear marked
+    with the entry that matched.  Suppression is by source address
+    only: local events attributed to an allow-listed actor are
+    suppressed with it, and the unattributed-local-activity actor is
+    never suppressed.  The summary always counts how many reported-
+    worthy actors were suppressed, so suppression is never silent.
     """
     window = timedelta(minutes=window_minutes)
     actors = {}
@@ -487,13 +501,20 @@ def analyze(auth_events, web_events, window_minutes=DEFAULT_WINDOW_MINUTES):
     _attribute_local_events(actors, local_events, window)
 
     reported = []
+    suppressed = 0
     for actor in actors.values():
         actor.findings = _detect(actor, window)
         actor.score = min(100, sum(f.weight for f in actor.findings))
         actor.severity = severity_for_score(actor.score)
         actor.story = _build_story(actor)
+        if allowlist:
+            actor.allowlist_match = allowlist.match(actor.ip)
+            actor.allowlisted = actor.allowlist_match is not None
         if actor.findings or actor.of_kind("auth_success"):
-            reported.append(actor)
+            if actor.allowlisted and not show_allowlisted:
+                suppressed += 1
+            else:
+                reported.append(actor)
     reported.sort(key=lambda a: (-a.score, a.label))
 
     summary = {
@@ -502,6 +523,9 @@ def analyze(auth_events, web_events, window_minutes=DEFAULT_WINDOW_MINUTES):
         "actors_seen": len([a for a in actors if a is not None]),
         "actors_reported": len(reported),
         "highest_severity": reported[0].severity if reported else "info",
+        "allowlist": allowlist.entries if allowlist else [],
+        "allowlisted_suppressed": suppressed,
+        "show_allowlisted": bool(show_allowlisted),
     }
     return reported, summary
 
@@ -517,4 +541,8 @@ def methodology(window_minutes=DEFAULT_WINDOW_MINUTES):
         "score_cap": 100,
         "severity_bands": {"info": "0", "low": "1-24", "medium": "25-49",
                            "high": "50-74", "critical": "75-100"},
+        "allowlist": "actors whose source IP falls inside an "
+        "--allowlist IP/CIDR entry are scored but suppressed from "
+        "the report and highest_severity unless --show-allowlisted; "
+        "the suppressed count is always in the summary",
     }

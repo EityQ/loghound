@@ -12,6 +12,7 @@ import sys
 from datetime import datetime
 
 from . import __version__
+from .allowlist import parse_allowlist
 from .correlate import (DEFAULT_WINDOW_MINUTES, SEVERITY_ORDER, analyze)
 from .parsers import parse_auth_log, parse_web_log
 from .report import render_text, result_to_dict
@@ -44,7 +45,9 @@ def build_parser():
         "  loghound analyze --auth auth.log --min-severity high\n"
         "  cat access.log | loghound analyze --web - --json\n"
         "  loghound analyze --auth auth.log --window-minutes 15 "
-        "--fail-on high",
+        "--fail-on high\n"
+        "  loghound analyze --web access.log "
+        "--allowlist 198.51.100.0/24,203.0.113.10",
         formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--version", action="version",
                         version="loghound %s" % __version__)
@@ -80,9 +83,20 @@ def build_parser():
         help="year assumed for classic syslog timestamps, which omit "
         "it (default: current year)")
     analyze_parser.add_argument(
+        "--allowlist", metavar="IPS", action="append", default=None,
+        help="comma-separated IPs/CIDRs of known scanner/admin "
+        "addresses to suppress from the report (repeatable, e.g. "
+        "--allowlist 198.51.100.0/24,203.0.113.10)")
+    analyze_parser.add_argument(
+        "--show-allowlisted", action="store_true",
+        help="include allow-listed actors in the report, marked "
+        "with the entry that matched (default: suppressed, count "
+        "shown in the summary)")
+    analyze_parser.add_argument(
         "--fail-on", choices=list(SEVERITY_ORDER), default=None,
         help="exit 1 if any reported actor is at or above this "
-        "severity (for scripting/alerting)")
+        "severity (suppressed allow-listed actors do not count; "
+        "for scripting/alerting)")
     analyze_parser.add_argument(
         "--json", action="store_true",
         help="print the full result, including methodology, as JSON")
@@ -108,6 +122,11 @@ def cmd_analyze(args):
         return 2
     if args.auth == "-" and args.web == "-":
         print("error: only one input can be stdin", file=sys.stderr)
+        return 2
+    try:
+        allowlist = parse_allowlist(args.allowlist)
+    except ValueError as exc:
+        print("error: %s" % exc, file=sys.stderr)
         return 2
 
     inputs = {"auth": {"source": args.auth or "(not provided)",
@@ -136,7 +155,9 @@ def cmd_analyze(args):
         return 1
 
     actors, summary = analyze(auth_events, web_events,
-                              window_minutes=args.window_minutes)
+                              window_minutes=args.window_minutes,
+                              allowlist=allowlist,
+                              show_allowlisted=args.show_allowlisted)
     floor = SEVERITY_ORDER[args.min_severity]
     shown = [actor for actor in actors
              if SEVERITY_ORDER[actor.severity] >= floor]
