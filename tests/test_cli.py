@@ -167,5 +167,64 @@ class TestAnalyzeCommand(TempLogMixin, unittest.TestCase):
         self.assertNotIn("Traceback", err)
 
 
+class TestAllowlistFlag(TempLogMixin, unittest.TestCase):
+    def scanner_log(self):
+        # 12 failures from the scanner address: brute-force finding.
+        return self.make_log("".join(
+            "Dec 29 02:%02d:00 web01 sshd[1]: Failed password for "
+            "deploy from 198.51.100.23 port 22 ssh2\n" % minute
+            for minute in range(12)))
+
+    def test_allowlist_suppresses_actor_and_counts_it(self):
+        code, out, _ = run_cli([
+            "analyze", "--auth", self.scanner_log(), "--year", "2026",
+            "--allowlist", "198.51.100.0/24"])
+        self.assertEqual(code, 0)
+        self.assertNotIn("Actor 198.51.100.23", out)
+        self.assertIn("allowlist: 198.51.100.0/24 "
+                      "(1 actor(s) suppressed", out)
+        self.assertIn("reported: 0", out)
+
+    def test_show_allowlisted_marks_actor(self):
+        code, out, _ = run_cli([
+            "analyze", "--auth", self.scanner_log(), "--year", "2026",
+            "--allowlist", "198.51.100.23", "--show-allowlisted"])
+        self.assertEqual(code, 0)
+        self.assertIn("Actor 198.51.100.23", out)
+        self.assertIn("[allowlisted: 198.51.100.23/32]", out)
+
+    def test_allowlist_repeatable_and_json_summary(self):
+        code, out, _ = run_cli([
+            "analyze", "--auth", self.scanner_log(), "--year", "2026",
+            "--allowlist", "192.0.2.1",
+            "--allowlist", "198.51.100.0/24,203.0.113.10", "--json"])
+        self.assertEqual(code, 0)
+        data = json.loads(out)
+        self.assertEqual(data["actors"], [])
+        self.assertEqual(data["summary"]["allowlisted_suppressed"], 1)
+        self.assertEqual(data["summary"]["allowlist"],
+                         ["192.0.2.1/32", "198.51.100.0/24",
+                          "203.0.113.10/32"])
+
+    def test_invalid_allowlist_is_usage_error(self):
+        code, _, err = run_cli([
+            "analyze", "--auth", self.scanner_log(), "--year", "2026",
+            "--allowlist", "not-an-ip"])
+        self.assertEqual(code, 2)
+        self.assertIn("invalid --allowlist entry 'not-an-ip'", err)
+        self.assertNotIn("Traceback", err)
+
+    def test_suppressed_actor_does_not_trigger_fail_on(self):
+        code, _, _ = run_cli([
+            "analyze", "--auth", self.scanner_log(), "--year", "2026",
+            "--allowlist", "198.51.100.0/24", "--fail-on", "medium"])
+        self.assertEqual(code, 0)
+        code, _, _ = run_cli([
+            "analyze", "--auth", self.scanner_log(), "--year", "2026",
+            "--allowlist", "198.51.100.0/24", "--show-allowlisted",
+            "--fail-on", "medium"])
+        self.assertEqual(code, 1)
+
+
 if __name__ == "__main__":
     unittest.main()
